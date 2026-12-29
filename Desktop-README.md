@@ -1,34 +1,36 @@
-# ChromaField Studio 2.0
+# ChromaField Studio 3.0
 
-A Windows desktop icon editor for procedural designs and manual vector editing.
+A Windows creative workspace for procedural vector designs and mixed raster artwork.
 
-## Run
+## Start
 
-Download `ChromaFieldStudio.exe` from the v2.0.0 release and open it on Windows. The app uses the .NET Framework 4.x Windows Forms runtime. The executable is unsigned, so Windows may display a publisher warning.
+Download ChromaFieldStudio.exe from the v3.0.0 release. Windows with .NET Framework 4.x is required. The executable is unsigned.
 
-## Design
+The welcome screen offers eight collections and a list of recently saved projects. Choose a collection to start, or open a .chroma file to resume.
 
-1. Choose Spark, Orbit, Bloom, or Prism and a palette in Generative lab.
-2. Enter a seed and select Generate icon, or choose Random variation.
-3. Select a layer in the layer list or click it on the artboard. Drag to move it.
-4. Adjust geometry, rotation, opacity, fill, and optional linear gradient in Inspector.
-5. Add shapes, duplicate or reorder layers, hide layers, and undo changes.
-6. Save a `.chroma` project to continue editing later. Export SVG, PNG, or a multi-size Windows ICO.
+## Design tools
 
-The artboard uses a 512-unit coordinate system. PNG export size is adjustable from 16 to 4096 pixels. ICO includes 16, 32, 48, 64, 128, and 256 pixel images. The checkerboard indicates transparency.
+- Generate Spark, Orbit, Bloom, Prism, Halftone, Ribbon, Confetti, and Rosette designs with repeatable seeds.
+- Browse the resource library and insert collections as editable shapes.
+- Add text, import PNG/JPEG/BMP/GIF images, and move layers on the canvas.
+- Edit shape size, rotation, opacity, fill and linear gradients. Text is rendered as vector outlines.
+- Reorder, duplicate, hide, and delete layers. Undo and redo are available.
+- Save editable .chroma projects and export SVG, PNG, or multi-size ICO. SVG exports embed imported images.
 
-## Build from source
+## ChatGPT image handoff
 
-On Windows with the .NET Framework compiler installed, run:
+Choose ChatGPT image prompt, edit the prompt, and confirm. The app copies it and opens ChatGPT in your browser. Generate the image there, save it locally, then select Import image in Studio. This requires a separate ChatGPT session and does not generate images inside Studio or access your ChatGPT subscription.
 
-```powershell
+## Build
+
+On Windows with the .NET Framework compiler available, run:
+
+~~~powershell
 .\build-desktop.ps1
-```
+~~~
 
-The script compiles `ChromaStudio.cs` into `ChromaFieldStudio.exe`. To run the built-in generation, rendering, and window initialization checks, launch the executable with `--self-test` and inspect its exit code.
+The build compiles ChromaStudio.cs and StudioExtras.cs. Run the executable with --self-test to check generation, rendering, SVG, and window initialization.
 
 ## Scope
 
-The editor currently supports basic vector shapes and linear gradients. It does not include typography tools, freehand pen editing, collaboration, or a template marketplace.
-
-The original browser studio remains available in `index.html`.
+The editor supports basic vector shapes, text outlines and raster layers. It does not yet support freehand paths, advanced typography, live collaboration, or an integrated AI image API. The original browser studio remains in index.html.

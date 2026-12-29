@@ -10,12 +10,12 @@ using System.Windows.Forms;
 using System.Xml.Serialization;
 
 [assembly: System.Reflection.AssemblyTitle("ChromaField Studio")]
-[assembly: System.Reflection.AssemblyVersion("2.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("3.0.0.0")]
 public class Layer {
     public string Name = "Shape", Shape = "Ellipse", Fill = "#8D9AFF";
     public float X = 256, Y = 256, W = 120, H = 120, Rotation = 0, Opacity = 100;
     public bool Visible = true, Gradient = false;
-    public string FillEnd = "#E39BFA";
+    public string FillEnd = "#E39BFA", ImageData = "", Text = "Text";
 }
 public class Project {
     public int Seed = 1042, Size = 512;
@@ -31,7 +31,13 @@ public static class Art {
         float w = Math.Max(1,l.W), h = Math.Max(1,l.H);
         var pts = new List<PointF>();
         if (l.Shape == "Ellipse") p.AddEllipse(-w/2,-h/2,w,h);
-        else if (l.Shape == "Rectangle") p.AddRectangle(new RectangleF(-w/2,-h/2,w,h));
+        else if (l.Shape == "Text") {
+            using(var font=new FontFamily("Segoe UI")) using(var fmt=new StringFormat()) {
+                p.AddString(String.IsNullOrEmpty(l.Text)?"Text":l.Text,font,(int)FontStyle.Bold,100,new PointF(0,0),fmt);
+                var b=p.GetBounds(); if(b.Width>0 && b.Height>0) using(var m=new Matrix()) { m.Translate(-b.X-b.Width/2,-b.Y-b.Height/2); m.Scale(w/b.Width,h/b.Height,MatrixOrder.Append); p.Transform(m); }
+            }
+        }
+        else if (l.Shape == "Image" || l.Shape == "Rectangle") p.AddRectangle(new RectangleF(-w/2,-h/2,w,h));
         else if (l.Shape == "Round rect") {
             float r = Math.Min(w,h)*.22f, x=-w/2,y=-h/2;
             p.AddArc(x,y,r*2,r*2,180,90); p.AddArc(x+w-r*2,y,r*2,r*2,270,90);
@@ -52,6 +58,7 @@ public static class Art {
         g.SmoothingMode=SmoothingMode.AntiAlias;
         if(!p.Transparent) using(var b=new SolidBrush(ColorOf(p.Background))) g.FillRectangle(b,0,0,512,512);
         foreach(var l in p.Layers.Where(x=>x.Visible)) using(var path=Path(l)) {
+            if(l.Shape=="Image" && !String.IsNullOrEmpty(l.ImageData)) { DrawImage(g,l); continue; }
             var c=ColorOf(l.Fill);
             int alpha=(int)(Math.Max(0,Math.Min(100,l.Opacity))*2.55f);
             if(l.Gradient) {
@@ -60,11 +67,24 @@ public static class Art {
             } else using(var b=new SolidBrush(Color.FromArgb(alpha,c))) g.FillPath(b,path);
         }
     }
+    static void DrawImage(Graphics g,Layer l) {
+        using(var ms=new MemoryStream(Convert.FromBase64String(l.ImageData))) using(var image=Image.FromStream(ms)) using(var attr=new ImageAttributes()) {
+            var cm=new ColorMatrix(); cm.Matrix33=Math.Max(0,Math.Min(100,l.Opacity))/100f; attr.SetColorMatrix(cm);
+            var state=g.Save(); g.TranslateTransform(l.X,l.Y); g.RotateTransform(l.Rotation);
+            var rect=new Rectangle((int)(-l.W/2),(int)(-l.H/2),(int)l.W,(int)l.H);
+            g.DrawImage(image,rect,0,0,image.Width,image.Height,GraphicsUnit.Pixel,attr); g.Restore(state);
+        }
+    }
     public static string Svg(Project p) {
         var s=new StringBuilder();
         s.AppendFormat(System.Globalization.CultureInfo.InvariantCulture,"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{0}\" height=\"{0}\" viewBox=\"0 0 512 512\">",p.Size);
         if(!p.Transparent) s.Append("<rect width=\"512\" height=\"512\" fill=\""+Hex(ColorOf(p.Background))+"\"/>");
         foreach(var l in p.Layers.Where(x=>x.Visible)) using(var path=Path(l)) {
+            if(l.Shape=="Image" && !String.IsNullOrEmpty(l.ImageData)) {
+                var inv=System.Globalization.CultureInfo.InvariantCulture;
+                Func<float,string> num=x=>x.ToString("0.##",inv);
+                s.Append("<image xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\""+num(l.X-l.W/2)+"\" y=\""+num(l.Y-l.H/2)+"\" width=\""+num(l.W)+"\" height=\""+num(l.H)+"\" preserveAspectRatio=\"none\" transform=\"rotate("+num(l.Rotation)+" "+num(l.X)+" "+num(l.Y)+")\" opacity=\""+num(l.Opacity/100)+"\" xlink:href=\"data:image/png;base64,"+l.ImageData+"\"/>"); continue;
+            }
             var points=path.PathPoints; var types=path.PathTypes; var d=new StringBuilder();
             Func<float,string> f=x=>x.ToString("0.##",System.Globalization.CultureInfo.InvariantCulture);
             for(int i=0;i<points.Length;i++) {
@@ -110,7 +130,18 @@ public static class Art {
         p.Background=c[0]; p.Transparent=false;
         Action<string,float,float,float,float,string,float> add=(shape,x,y,w,h,fill,rot)=>p.Layers.Add(new Layer {Name=shape+" "+(p.Layers.Count+1),Shape=shape,X=x,Y=y,W=w,H=h,Fill=fill,Rotation=rot});
         add("Round rect",256,256,460,460,c[0],0);
-        if(theme=="Orbit") {
+        if(theme=="Halftone" || theme=="Ribbon" || theme=="Confetti" || theme=="Rosette") {
+            if(theme=="Halftone") {
+                for(int y=0;y<7;y++) for(int x=0;x<7;x++) { float z=8+((x+y)/12f)*24; add("Ellipse",116+x*45,116+y*45,z,z,c[1+(x+y)%3],0); }
+            } else if(theme=="Ribbon") {
+                for(int i=0;i<16;i++) add("Round rect",110+i*19,256,30,180+(float)Math.Sin(i*.45)*70,c[1+i%3],-24+r.Next(8));
+            } else if(theme=="Confetti") {
+                for(int i=0;i<40;i++) add(i%3==0?"Spark":i%3==1?"Ellipse":"Diamond",95+r.Next(320),95+r.Next(320),12+r.Next(32),12+r.Next(32),c[1+r.Next(4)],r.Next(360));
+            } else {
+                int count=12+r.Next(7); for(int i=0;i<count;i++) { double a=i*Math.PI*2/count; add("Ellipse",256+(float)Math.Sin(a)*72,256-(float)Math.Cos(a)*72,26,124,c[1+i%3],(float)(a*180/Math.PI)); }
+                add("Ellipse",256,256,44,44,c[4],0);
+            }
+        } else if(theme=="Orbit") {
             add("Ellipse",256,256,250,250,c[2],0); add("Ellipse",256,256,210,210,c[0],0);
             float a=20+r.Next(50); add("Ellipse",256,256,86,86,c[1],0);
             add("Ellipse",256+(float)Math.Cos(a)*114,256+(float)Math.Sin(a)*114,40,40,c[3],0);
@@ -147,7 +178,7 @@ public class Artboard : Panel {
     PointF World(Point p) { return new PointF((p.X-Origin.X)/ScaleFactor,(p.Y-Origin.Y)/ScaleFactor); }
     protected override void OnPaint(PaintEventArgs e) {
         base.OnPaint(e); var g=e.Graphics;
-        g.Clear(BackColor);
+        using(var backdrop=new LinearGradientBrush(ClientRectangle,Color.FromArgb(16,18,28),Color.FromArgb(39,29,58),35f)) g.FillRectangle(backdrop,ClientRectangle);
         ScaleFactor=Math.Max(.01f,Math.Min((Width-72)/512f,(Height-72)/512f));
         Origin=new PointF((Width-512*ScaleFactor)/2,(Height-512*ScaleFactor)/2);
         var rect=new RectangleF(Origin.X,Origin.Y,512*ScaleFactor,512*ScaleFactor);
@@ -184,7 +215,7 @@ public class Artboard : Panel {
     }
     protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); if(dragging) { dragging=false; Capture=false; } }
 }
-public class Studio : Form {
+public partial class Studio : Form {
     public Project Document=Art.Generate(1042,"Spark","Aurora");
     public Layer Selected { get { return selected; } }
     Layer selected;
@@ -205,7 +236,7 @@ public class Studio : Form {
     Button Btn(string text,Action action,bool primary=false) {
         var b=new Button { Text=text,AutoSize=true,Height=34,MinimumSize=new Size(40,34),FlatStyle=FlatStyle.Flat,
             BackColor=primary?accent:line,ForeColor=primary?bg:fg,Font=new Font("Segoe UI Semibold",9),Margin=new Padding(3),Padding=new Padding(8,0,8,0),Cursor=Cursors.Hand };
-        b.FlatAppearance.BorderSize=0; b.Click+=(s,e)=>Run(action); return b;
+        b.FlatAppearance.BorderSize=0; Rounded.Apply(b,10); b.Click+=(s,e)=>Run(action); return b;
     }
     void Run(Action a) { try { a(); } catch(Exception ex) { MessageBox.Show(this,ex.Message,"ChromaField",MessageBoxButtons.OK,MessageBoxIcon.Warning); } }
     FlowLayoutPanel Column() { return new FlowLayoutPanel { FlowDirection=FlowDirection.TopDown,WrapContents=false,AutoScroll=true,Dock=DockStyle.Fill,BackColor=panel,Padding=new Padding(14)}; }
@@ -222,7 +253,7 @@ public class Studio : Form {
         row.Controls.Add(lab); row.Controls.Add(n); c.Controls.Add(row); return n;
     }
     public Studio() {
-        Text="ChromaField Studio  /  Icon Designer"; MinimumSize=new Size(960,660); Size=new Size(1280,850);
+        Text="ChromaField Studio 3.0  /  Creative workspace"; MinimumSize=new Size(960,660); Size=new Size(1280,850);
         StartPosition=FormStartPosition.CenterScreen; BackColor=bg; ForeColor=fg; Font=new Font("Segoe UI",10);
         KeyPreview=true; KeyDown+=(s,e)=>{
             if(e.Control && e.KeyCode==Keys.Z) { History(!e.Shift); e.SuppressKeyPress=true; }
@@ -232,6 +263,7 @@ public class Studio : Form {
         var top=new FlowLayoutPanel {Dock=DockStyle.Top,Height=58,BackColor=panel,Padding=new Padding(12,7,8,5),WrapContents=false};
         top.Controls.Add(LabelText("✳  ChromaField",16,accent));
         top.Controls.Add(LabelText("STUDIO",9,muted));
+        top.Controls.Add(Btn("Home",()=>ShowHome()));
         top.Controls.Add(Btn("New",()=>{ Checkpoint(); Document=Art.Generate(Environment.TickCount & 0x7fffffff,"Spark","Aurora"); selected=Document.Layers.LastOrDefault(); file=null; RefreshAll(); }));
         top.Controls.Add(Btn("Open",Open)); top.Controls.Add(Btn("Save",()=>Save(false)));
         top.Controls.Add(Btn("Undo",()=>History(true))); top.Controls.Add(Btn("Redo",()=>History(false)));
@@ -244,6 +276,7 @@ public class Studio : Form {
         shape=Combo(inspector,new[]{"Ellipse","Rectangle","Round rect","Triangle","Diamond","Hexagon","Spark","Star"});
         shape.SelectedIndexChanged+=(s,e)=>{if(!syncing && selected!=null) {Checkpoint(); selected.Shape=(string)shape.SelectedItem; RefreshAll();}};
         fill=Btn("Fill color",()=>PickColor(false)); inspector.Controls.Add(fill);
+        inspector.Controls.Add(Btn("Edit text",EditText));
         gradient=new CheckBox {Text="Linear gradient",ForeColor=fg,AutoSize=true}; inspector.Controls.Add(gradient);
         gradient.CheckedChanged+=(s,e)=>{if(!syncing && selected!=null) {Checkpoint(); selected.Gradient=gradient.Checked; RefreshAll();}};
         fillEnd=Btn("Gradient end",()=>PickColor(false,true)); inspector.Controls.Add(fillEnd);
@@ -267,10 +300,13 @@ public class Studio : Form {
         sizeBox=Number(inspector,"Export size",16,4096,512,v=>Document.Size=(int)v);
         var left=new Panel {Dock=DockStyle.Left,Width=240,BackColor=panel}; var tools=Column(); left.Controls.Add(tools); Controls.Add(left);
         tools.Controls.Add(LabelText("Generative lab",15,fg)); AddLabel(tools,"ICON COLLECTION");
-        theme=Combo(tools,new[]{"Spark","Orbit","Bloom","Prism"}); theme.Width=205;
+        theme=Combo(tools,new[]{"Spark","Orbit","Bloom","Prism","Halftone","Ribbon","Confetti","Rosette"}); theme.Width=205;
         AddLabel(tools,"COLOR PALETTE"); palette=Combo(tools,new[]{"Aurora","Ember","Tide","Graphite"}); palette.Width=205;
         AddLabel(tools,"SEED"); seed=new NumericUpDown {Minimum=0,Maximum=2147483647,Value=1042,Width=205,BackColor=bg,ForeColor=fg}; tools.Controls.Add(seed);
         tools.Controls.Add(Btn("Generate icon",()=>Generate(false),true)); tools.Controls.Add(Btn("Random variation",()=>Generate(true)));
+        tools.Controls.Add(LabelText("Creative assets",14,fg));
+        tools.Controls.Add(Btn("Resource library",ResourceLibrary,true)); tools.Controls.Add(Btn("Import image",ImportImage)); tools.Controls.Add(Btn("Add text",AddText));
+        tools.Controls.Add(Btn("ChatGPT image prompt",PromptStudio));
         tools.Controls.Add(LabelText("Add shape",14,fg));
         foreach(string name in new[]{"Ellipse","Rectangle","Round rect","Triangle","Diamond","Hexagon","Spark","Star"}) {
             string n=name; tools.Controls.Add(Btn("+ "+n,()=>AddShape(n)));
@@ -283,7 +319,7 @@ public class Studio : Form {
     public void SyncProperties() {
         syncing=true;
         if(selected!=null) {
-            shape.SelectedItem=selected.Shape; px.Value=Clamp(selected.X,px); py.Value=Clamp(selected.Y,py);
+            if(shape.Items.Contains(selected.Shape)) shape.SelectedItem=selected.Shape; else shape.SelectedIndex=-1; px.Value=Clamp(selected.X,px); py.Value=Clamp(selected.Y,py);
             widthBox.Value=Clamp(selected.W,widthBox); heightBox.Value=Clamp(selected.H,heightBox);
             rotation.Value=Clamp((selected.Rotation%360+360)%360,rotation); opacity.Value=Clamp(selected.Opacity,opacity);
             visible.Checked=selected.Visible; gradient.Checked=selected.Gradient; fillEnd.Enabled=selected.Gradient; fillEnd.BackColor=Art.ColorOf(selected.FillEnd); fillEnd.ForeColor=Contrast(fillEnd.BackColor); fillEnd.Text="End  "+selected.FillEnd; fill.BackColor=Art.ColorOf(selected.Fill); fill.ForeColor=Contrast(fill.BackColor); fill.Text="Fill  "+selected.Fill;
@@ -309,7 +345,7 @@ public class Studio : Form {
     void AddShape(string s) { Checkpoint(); selected=new Layer {Shape=s,Name=s+" "+(Document.Layers.Count+1),Fill="#B7A5FF"}; Document.Layers.Add(selected); RefreshAll(); }
     void Duplicate() {
         if(selected==null) return; Checkpoint();
-        var l=new Layer {Name=selected.Name+" copy",Shape=selected.Shape,Fill=selected.Fill,X=selected.X+12,Y=selected.Y+12,W=selected.W,H=selected.H,Rotation=selected.Rotation,Opacity=selected.Opacity,Visible=selected.Visible,Gradient=selected.Gradient,FillEnd=selected.FillEnd};
+        var l=new Layer {Name=selected.Name+" copy",Shape=selected.Shape,Fill=selected.Fill,X=selected.X+12,Y=selected.Y+12,W=selected.W,H=selected.H,Rotation=selected.Rotation,Opacity=selected.Opacity,Visible=selected.Visible,Gradient=selected.Gradient,FillEnd=selected.FillEnd,ImageData=selected.ImageData,Text=selected.Text};
         Document.Layers.Add(l); selected=l; RefreshAll();
     }
     void DeleteLayer() { if(selected==null) return; Checkpoint(); Document.Layers.Remove(selected); selected=Document.Layers.LastOrDefault(); RefreshAll(); }
@@ -322,11 +358,11 @@ public class Studio : Form {
     }
     void Save(bool unused) {
         if(file==null) using(var d=new SaveFileDialog {Filter="Chroma project|*.chroma",DefaultExt="chroma",FileName="Icon.chroma"}) { if(d.ShowDialog(this)!=DialogResult.OK) return; file=d.FileName; }
-        File.WriteAllText(file,Serialize()); status.Text="  Project saved: "+Path.GetFileName(file);
+        File.WriteAllText(file,Serialize()); Recent.Add(file); status.Text="  Project saved: "+Path.GetFileName(file);
     }
     void Open() {
         using(var d=new OpenFileDialog {Filter="Chroma project|*.chroma"}) if(d.ShowDialog(this)==DialogResult.OK) {
-            var p=Deserialize(File.ReadAllText(d.FileName)); Checkpoint(); Document=p; file=d.FileName; selected=p.Layers.LastOrDefault(); RefreshAll();
+            var p=Deserialize(File.ReadAllText(d.FileName)); Recent.Add(d.FileName); Checkpoint(); Document=p; file=d.FileName; selected=p.Layers.LastOrDefault(); RefreshAll();
         }
     }
     void Export(string format) {
@@ -342,16 +378,21 @@ public class Studio : Form {
 public static class Program {
     [STAThread] public static void Main(string[] args) {
         if(args.Length>0 && args[0]=="--self-test") {
-            foreach(string theme in new[]{"Spark","Orbit","Bloom","Prism"}) {
+            foreach(string theme in new[]{"Spark","Orbit","Bloom","Prism","Halftone","Ribbon","Confetti","Rosette"}) {
                 var p=Art.Generate(7319,theme,"Ember");
                 if(p.Layers.Count<3 || Art.Svg(p)!=Art.Svg(Art.Generate(7319,theme,"Ember"))) throw new Exception("Generation failed");
                 using(var b=Art.Bitmap(p,64)) if(b.Width!=64) throw new Exception("Bitmap failed");
             }
             if(args.Length>1) { var p=Art.Generate(7319,"Bloom","Ember"); File.WriteAllText(Path.Combine(args[1],"BloomIcon.svg"),Art.Svg(p)); Art.Ico(p,Path.Combine(args[1],"BloomIcon.ico")); using(var b=Art.Bitmap(p,512)) b.Save(Path.Combine(args[1],"BloomIcon.png"),ImageFormat.Png); }
             using(var ui=new Studio()) { ui.CreateControl(); }
+            using(var home=new Welcome()) { home.CreateControl(); }
+            var mixed=Art.Generate(10,"Spark","Aurora"); mixed.Layers.Add(new Layer {Shape="Text",Text="Chroma"});
+            using(var bmp=Art.Bitmap(mixed,64)) using(var ms=new MemoryStream()) { bmp.Save(ms,ImageFormat.Png); mixed.Layers.Add(new Layer {Shape="Image",ImageData=Convert.ToBase64String(ms.ToArray())}); }
+            var xml=new System.Xml.XmlDocument(); xml.LoadXml(Art.Svg(mixed)); using(var bmp=Art.Bitmap(mixed,64)) { if(bmp.Width!=64) throw new Exception("Image layer failed"); }
             Console.WriteLine("All desktop checks passed."); return;
         }
-        Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); Application.Run(new Studio());
+        Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
+        using(var home=new Welcome()) { if(home.ShowDialog()!=DialogResult.OK) return; var studio=new Studio(); if(home.ProjectFile!=null) studio.LoadProject(home.ProjectFile); else studio.StartTheme(home.Theme,home.Palette); Application.Run(studio); }
     }
 }
 
