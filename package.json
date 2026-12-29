@@ -1,0 +1,9 @@
+{
+  "name": "chromafield",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A dependency-free generative art studio with deterministic SVG export.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

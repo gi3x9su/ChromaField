@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10121c">
+<title>ChromaField — Generative Art Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="ChromaField home"><span class="mark">✳</span> ChromaField</a>
+  <span class="edition">GENERATIVE ART STUDIO</span>
+  <span class="status"><i></i> Live canvas</span>
+</header>
+<main>
+  <section class="intro"><div class="eyebrow">CREATIVE LAB / 001</div><h1>Field of color<span>.</span></h1><p>Explore procedural compositions, one seed at a time.</p></section>
+  <div class="workspace">
+    <section class="stage" aria-label="Artwork preview">
+      <div class="canvas-wrap"><div id="art" role="img" aria-label="Generative abstract artwork"></div></div>
+      <div class="caption"><span id="artLabel">FLOW FIELD · 1042</span><span>1200 × 900</span></div>
+    </section>
+    <aside class="panel">
+      <div class="panel-head"><div><div class="eyebrow">CONTROL ROOM</div><h2>Composition</h2></div><span class="sliders-icon">≋</span></div>
+      <label for="mode">Algorithm</label>
+      <select id="mode"><option value="flow">Flow field</option><option value="rings">Orbital rings</option><option value="tiles">Geometric mosaic</option></select>
+      <label for="palette">Palette</label>
+      <select id="palette"><option value="aurora">Aurora</option><option value="ember">Ember</option><option value="tide">Deep tide</option><option value="mono">Graphite</option></select>
+      <div class="range-head"><label for="density">Density</label><output id="densityVal">60</output></div>
+      <input id="density" type="range" min="10" max="100" value="60">
+      <div class="range-head"><label for="energy">Movement</label><output id="energyVal">45</output></div>
+      <input id="energy" type="range" min="0" max="100" value="45">
+      <label for="seed">Seed</label>
+      <div class="seed-row"><input id="seed" type="number" min="0" max="999999" value="1042"><button id="shuffle" title="Generate a new seed" aria-label="Generate a new seed">⤨</button></div>
+      <div class="actions"><button id="randomize">Randomize</button><button id="export">Export SVG ↓</button></div>
+      <p class="hint">Every seed is reproducible. Export a scalable vector to keep your design.</p>
+    </aside>
+  </div>
+</main>
+<footer>ChromaField <span>•</span> Built for creative exploration</footer>
+<script src="studio.js"></script>
+</body>
+</html>
+
