@@ -10,7 +10,7 @@ using System.Windows.Forms;
 using System.Xml.Serialization;
 
 [assembly: System.Reflection.AssemblyTitle("ChromaField Studio")]
-[assembly: System.Reflection.AssemblyVersion("3.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("4.0.0.0")]
 public class Layer {
     public string Name = "Shape", Shape = "Ellipse", Fill = "#8D9AFF";
     public float X = 256, Y = 256, W = 120, H = 120, Rotation = 0, Opacity = 100;

@@ -1,9 +1,12 @@
 {
-  "name": "chromafield",
-  "version": "1.0.0",
+  "name": "chromafield-prism-studio",
+  "version": "4.0.0",
   "private": true,
-  "description": "A dependency-free generative art studio with deterministic SVG export.",
+  "description": "Windows icon and image design studio",
   "scripts": {
-    "test": "node --test"
+    "dev": "node dev-server.cjs",
+    "check": "node glass-check.cjs",
+    "test": "node --test glass.test.cjs studio.test.js",
+    "build:desktop": "powershell -NoProfile -File build-desktop.ps1"
   }
 }

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChromaField Prism Studio</title>
+<link rel="icon" href="glass-star.png" type="image/png">
+<link rel="stylesheet" href="glass-studio.css">
+</head>
+<body>
+<canvas id="optics" aria-hidden="true"></canvas>
+<canvas id="interaction" aria-label="Design canvas. Select layers in the Layers panel for keyboard editing." tabindex="0"></canvas>
+<header class="glass top" data-glass>
+  <button class="brand" id="home" title="Welcome"><img src="glass-star.png" alt=""><span>ChromaField <small>PRISM STUDIO</small></span></button>
+  <div class="project-name" id="projectName">Untitled composition</div>
+  <div class="top-actions">
+    <button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Y)">↷</button>
+    <button id="open">Open</button><button id="save">Save</button><button id="export" class="focal">Export ↗</button>
+  </div>
+</header>
+<nav class="glass rail" data-glass aria-label="Workspace tools">
+  <button data-panel="layers" title="Layers" aria-label="Layers">▱</button>
+  <button data-panel="elements" title="Elements" aria-label="Elements">✦</button>
+  <button data-panel="grade" title="Colour grading" aria-label="Colour grading">◉</button>
+  <button data-panel="ai" title="AI Studio" aria-label="AI Studio">✧</button>
+  <button data-panel="preview" title="Windows preview" aria-label="Windows preview">▣</button>
+  <button data-panel="settings" title="Studio settings" aria-label="Studio settings">⚙</button>
+</nav>
+<aside id="drawer" class="glass drawer" data-glass aria-label="Workspace panel">
+  <div class="drawer-heading"><div><small id="panelKicker">WORKSPACE</small><h2 id="panelTitle">Layers</h2></div><button id="closePanel" aria-label="Close panel">×</button></div>
+  <div id="panelContent"></div>
+</aside>
+<div id="selectionBar" class="glass selection" data-glass hidden>
+  <button id="duplicate" title="Duplicate layer">⧉</button><button id="delete" title="Delete layer">⌫</button>
+  <button id="center" title="Center layer">⊕</button>
+</div>
+<nav id="dock" class="glass dock" data-glass aria-label="Quick tools">
+  <button data-panel="elements" title="Elements"><span>✦</span><small>Elements</small></button>
+  <button data-panel="ai" title="AI Studio"><span>✧</span><small>AI Studio</small></button>
+  <button data-panel="grade" title="Colour grading"><span>◉</span><small>Colour</small></button>
+  <button data-panel="preview" title="Windows preview"><span>▣</span><small>Preview</small></button>
+  <button data-panel="settings" title="Settings"><span>⚙</span><small>Settings</small></button>
+</nav>
+<div class="glass pagebar" data-glass><button id="prevPage" title="Previous artboard">‹</button><span id="pageLabel">1 / 1</span><button id="nextPage" title="Next artboard">›</button><button id="addPage" title="Add artboard">＋</button></div>
+<div class="glass zoom" data-glass><button id="zoomOut" aria-label="Zoom out">−</button><span id="zoomLabel">100%</span><button id="zoomIn" aria-label="Zoom in">＋</button><button id="fit" title="Fit canvas">Fit</button></div>
+<div id="toast" class="glass toast" data-glass role="status" hidden></div>
+<dialog id="modal" class="modal"><div id="modalContent"></div><button id="modalClose" class="modal-close" aria-label="Close dialog">×</button></dialog>
+<dialog id="welcome" class="welcome">
+  <div class="welcome-inner">
+    <img class="welcome-star" src="glass-star.png" alt="">
+    <small>CHROMAFIELD / PRISM STUDIO</small>
+    <h1>Make something luminous.</h1>
+    <p>Start a design, explore a template, or continue your last project.</p>
+    <div class="welcome-actions"><button id="continue" class="focal">Continue editing</button><button id="welcomeOpen">Open project</button></div>
+    <h3>Start from a format</h3><div id="templates" class="template-grid"></div>
+  </div>
+</dialog>
+<input type="file" id="fileOpen" accept=".json,.chroma,.glass" hidden>
+<input type="file" id="imageOpen" accept="image/*" hidden>
+<input type="file" id="cubeOpen" accept=".cube" hidden>
+<input type="file" id="backdropOpen" accept="image/*" hidden>
+<script src="glass-motion.js"></script><script src="glass-optics.js"></script>
+<script src="glass-grade-gpu.js"></script><script src="glass-grading.js"></script><script src="glass-formats.js"></script>
+<script src="glass-providers.js"></script><script src="glass-editor.js"></script><script src="glass-ui.js"></script>
+</body></html>
+

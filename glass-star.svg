@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs>
+ <radialGradient id="halo"><stop stop-color="#fff5c1" stop-opacity=".95"/><stop offset=".35" stop-color="#c39cff" stop-opacity=".55"/><stop offset="1" stop-color="#8062ff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fffde2"/><stop offset=".19" stop-color="#fff2ae"/><stop offset=".42" stop-color="#bb9aff"/><stop offset=".68" stop-color="#6554d3"/><stop offset="1" stop-color="#32277b"/></linearGradient>
+ <linearGradient id="face" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#fff"/><stop offset=".25" stop-color="#fff3bc"/><stop offset=".47" stop-color="#f2b9e8"/><stop offset=".66" stop-color="#ae88ff"/><stop offset=".87" stop-color="#8276fa"/><stop offset="1" stop-color="#d3d3ff"/></linearGradient>
+ <linearGradient id="facet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#ffc78b" stop-opacity=".12"/></linearGradient>
+ <radialGradient id="core"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff1b9" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="128" cy="126" r="125" fill="url(#halo)"/>
+<path d="M128 16 C142 77 163 101 239 125 C171 144 146 170 128 241 C108 173 84 149 17 127 C84 106 110 80 128 16Z" fill="url(#edge)"/>
+<path d="M128 16 C139 77 161 101 239 125 C177 134 150 160 128 229 C114 167 90 145 17 127 C83 111 108 83 128 16Z" fill="url(#face)"/>
+<path d="M128 16 C126 73 124 103 128 127 C102 120 63 122 17 127 C84 103 109 79 128 16Z" fill="url(#facet)"/>
+<path d="M128 127 C149 112 183 117 239 125 C173 128 149 142 128 229 C140 175 139 149 128 127Z" fill="#7255de" opacity=".35"/>
+<path d="M30 123 C91 102 111 76 126 25" fill="none" stroke="#fffce3" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>
+<circle cx="126" cy="124" r="30" fill="url(#core)"/>
+<path d="M190 26 Q193 41 208 44 Q193 47 190 62 Q187 47 173 44 Q187 41 190 26Z" fill="#fff5c5"/>
+<path d="M53 177 Q55 186 64 188 Q55 190 53 200 Q51 190 42 188 Q51 186 53 177Z" fill="#e5d4ff"/>
+</svg>
